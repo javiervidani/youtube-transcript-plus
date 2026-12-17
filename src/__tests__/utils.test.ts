@@ -380,3 +380,9 @@ describe('fetchWithRetry', () => {
     expect(fetchFn).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('decodeXmlEntities (double encoded)', () => {
+  it('decodes &amp;#39; and numeric entities', () => {
+    expect(decodeXmlEntities('it&amp;#39;s &#x41;&#66;')).toBe("it's AB");
+  });
+});

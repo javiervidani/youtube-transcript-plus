@@ -14,10 +14,21 @@ const XML_ENTITIES: Record<string, string> = {
   '&apos;': "'",
 };
 
-const RE_XML_ENTITY = /&(?:amp|lt|gt|quot|apos|#39);/g;
+const RE_XML_ENTITY = /&(?:amp|lt|gt|quot|apos|#39|#x?[0-9a-fA-F]{1,6});/g;
 
+function decodeOnce(text: string): string {
+  return text.replace(RE_XML_ENTITY, (match) => {
+    if (XML_ENTITIES[match]) return XML_ENTITIES[match];
+    const hex = /^&#x([0-9a-fA-F]+);$/.exec(match);
+    const dec = /^&#(\d+);$/.exec(match);
+    const code = hex ? parseInt(hex[1], 16) : dec ? parseInt(dec[1], 10) : NaN;
+    return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
+}
+
+// YouTube sends caption text encoded twice ("&amp;#39;"), so decode twice.
 export function decodeXmlEntities(text: string): string {
-  return text.replace(RE_XML_ENTITY, (match) => XML_ENTITIES[match] ?? match);
+  return decodeOnce(decodeOnce(text));
 }
 
 export function retrieveVideoId(videoId: string): string {

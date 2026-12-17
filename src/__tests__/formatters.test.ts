@@ -116,3 +116,10 @@ describe('timestamp rounding', () => {
     expect(toVTT(rounding)).toContain('00:01:00.000 --> 00:01:00.000');
   });
 });
+
+describe('toPlainText stripSoundTags', () => {
+  it('removes [music] tags and notes', () => {
+    const seg = [{ text: '♪ hola [מוזיקה] amigo ♪', duration: 1, offset: 0, lang: 'es' }, { text: '[♪♪♪]', duration: 1, offset: 1, lang: 'es' }];
+    expect(toPlainText(seg, '\n', { stripSoundTags: true })).toBe('hola amigo');
+  });
+});

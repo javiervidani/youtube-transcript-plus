@@ -92,6 +92,7 @@ export function toVTT(segments: TranscriptSegment[]): string {
  *
  * @param segments - Array of transcript segments from {@link fetchTranscript}.
  * @param separator - String to join segments with. Defaults to `'\n'`.
+ * @param options - `stripSoundTags: true` removes `[music]`-style tags and music notes.
  * @returns A plain text string with segments joined by the separator.
  *
  * @example
@@ -106,6 +107,21 @@ export function toVTT(segments: TranscriptSegment[]): string {
  * const text2 = toPlainText(result.segments);
  * ```
  */
-export function toPlainText(segments: TranscriptSegment[], separator = '\n'): string {
-  return segments.map((segment) => segment.text).join(separator);
+export function toPlainText(
+  segments: TranscriptSegment[],
+  separator = '\n',
+  options: { stripSoundTags?: boolean } = {},
+): string {
+  if (!options.stripSoundTags) return segments.map((segment) => segment.text).join(separator);
+  // Drop [music]-style tags (any language) and music notes, tidy the spaces they leave.
+  return segments
+    .map((segment) =>
+      segment.text
+        .replace(/\[[^\]\n]{1,40}\]|[♪♫]/g, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/ +([,.?!])/g, '$1')
+        .trim(),
+    )
+    .filter(Boolean)
+    .join(separator);
 }
