@@ -119,7 +119,17 @@ describe('timestamp rounding', () => {
 
 describe('toPlainText stripSoundTags', () => {
   it('removes [music] tags and notes', () => {
-    const seg = [{ text: '♪ hola [מוזיקה] amigo ♪', duration: 1, offset: 0, lang: 'es' }, { text: '[♪♪♪]', duration: 1, offset: 1, lang: 'es' }];
+    const seg = [
+      { text: '♪ hola [מוזיקה] amigo ♪', duration: 1, offset: 0, lang: 'es' },
+      { text: '[♪♪♪]', duration: 1, offset: 1, lang: 'es' },
+    ];
     expect(toPlainText(seg, '\n', { stripSoundTags: true })).toBe('hola amigo');
   });
+});
+
+describe('toPlainText timestamps', () => {
+  const seg = [{ text: 'hi', duration: 1, offset: 65.4, lang: 'en' }];
+  it('is text only by default', () => expect(toPlainText(seg)).toBe('hi'));
+  it('adds [m:ss] when asked', () =>
+    expect(toPlainText(seg, '\n', { timestamps: true })).toBe('[1:05] hi'));
 });
